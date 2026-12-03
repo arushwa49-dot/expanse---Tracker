@@ -57,8 +57,54 @@ def calculate_balance():
     print(f"Total Income: ₹{total_income}")
     print(f"Total Expenses: ₹{total_expenses}")
     print(f"Remaining Balance: ₹{balance}")
+def delete_transaction():
+    if not transactions:
+        print("No transactions available.")
+    for index, transaction in enumerate(transactions):
+        print(index, transaction["category"])
 
-     
+
+    choice = int(input("Enter transaction number to delete: "))
+    if 0 <= choice < len(transactions):
+        transactions.pop(choice)
+        print("Transaction deleted  successfully!")
+    else: 
+        print("Invalid transaction number")
+
+def update_transaction():
+    for index, transaction in enumerate(transactions):
+        print(index, transaction["category"], transaction["amount"], transaction["type"],transaction["date"], transaction["description"])
+    
+    choice = int(input("Enter transaction number to update: "))
+
+    if 0 <= choice < len(transactions):
+        selected_transaction = transactions[choice]
+
+        new_amount = float(input("Enter new  amount: "))
+        selected_transaction["amount"] = new_amount
+
+        new_category = input("Enter new category: ")
+        selected_transaction["category"] = new_category
+        while True:
+            new_type = input("Enter new type (income/expense): ").lower()
+
+            if new_type == "income" or new_type == "expense":
+                break
+            else:
+                print("Invalid type. Try again.")
+        selected_transaction["type"] = new_type
+
+        new_date = input("Enter new date(dd/mm/yy): ")
+        selected_transaction["date"] = new_date
+
+        new_description = input("Enter new description: ")
+        selected_transaction["description"] = new_description
+
+        print("Transaction updated successfully!")
+
+    else: 
+        print("Invalid transaction number")
+
 def main_menu():
     while True:
         choice = input("Enter your choice: ")
@@ -71,6 +117,10 @@ def main_menu():
         elif choice == "4":
             calculate_balance()
         elif choice == "5": 
+            delete_transaction()
+        elif choice == "6":
+            update_transaction() 
+        elif choice == "7": 
             print("Thank you for using Expense Tracker!")
             break
         else: 
@@ -80,7 +130,9 @@ def main_menu():
         print("2. View Transaction")
         print("3. Calculate Total Expenses")
         print("4. Calculate Balance")
-        print("5. Exit")
+        print("5. Delete Transaction")
+        print("6. Update Transaction")
+        print("7. Exit")
 
 
 
