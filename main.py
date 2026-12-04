@@ -1,33 +1,66 @@
+import json
+
+from datetime import datetime
 
 
-transactions =[{
-    "amount":500, "type":"expense", "category": "Food", "date": "01/12/2026", "description": "Lunch"
-}]
+def load_transactions():
+    try:
+        with open("transactions.json", "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return[]
 
-transactions.append({
-    "amount": 200, 
-    "type": "expense", 
-    "category": "Travel",
-    "date": "02/09/2026",
-    "description": "Bus fare"
-})
+transactions = load_transactions()
 
 def add_transaction():
-    amount = int(input("Enter the expense amount: "))
-    category = input("Enter a category: ")
-    transaction_type = input("Enter your transaction type: ")
-    date = input("Enter transaction date (DD/MM/YYYY): ")
+    while True: 
+        try:
+            amount = float(input("Enter the expense amount: "))
+            if amount > 0:
+                break
+            else:
+                print("Amount must be greater than zero.")
+        except ValueError:
+           print("Please enter a valid number.")
+    while True:
+        category = input("Enter a category: ").strip()
+        if not category:
+            print("Please enter a category.")
+        else:
+            break
+    while True:
+        transaction_type = input("Enter your transaction type: ").lower()
+        if transaction_type == "income" or transaction_type == "expense":
+            break
+        else:
+            print("Please enter a valid type (income/expense): ")
+    while True:
+        try:
+            date = input("Enter transaction date (DD/MM/YYYY): ")
+            datetime.strptime(date, "%d/%m/%Y")
+            break
+        except ValueError:
+            print("Invalid date please DD/MM/YYY.")
     description = input("Enter description: ")
-
+            
     transactions.append({
-    "amount": amount,
-    "type": transaction_type,
-    "category": category,
-    "date": date,
-    "description": description
+        "amount": amount,
+        "type": transaction_type,
+        "category": category,
+        "date": date,
+        "description": description
+
+    
 })
 
+    print("Transaction added successfully!")
+    save_transactions()
+
+
 def view_transactions():
+    if not transactions:
+        print("No transactions available.")
+        return
     for transaction in transactions:
         print("---------------------------------")
         print(f"Amount:  ₹{transaction['amount']}")
@@ -60,6 +93,7 @@ def calculate_balance():
 def delete_transaction():
     if not transactions:
         print("No transactions available.")
+        return
     for index, transaction in enumerate(transactions):
         print(index, transaction["category"])
 
@@ -67,11 +101,15 @@ def delete_transaction():
     choice = int(input("Enter transaction number to delete: "))
     if 0 <= choice < len(transactions):
         transactions.pop(choice)
+        save_transactions()
         print("Transaction deleted  successfully!")
     else: 
         print("Invalid transaction number")
 
 def update_transaction():
+    if not transactions:
+        print("No transactions available.")
+        return
     for index, transaction in enumerate(transactions):
         print(index, transaction["category"], transaction["amount"], transaction["type"],transaction["date"], transaction["description"])
     
@@ -101,9 +139,27 @@ def update_transaction():
         selected_transaction["description"] = new_description
 
         print("Transaction updated successfully!")
-
+        save_transactions()
     else: 
         print("Invalid transaction number")
+
+
+def save_transactions():
+    with open("transactions.json" , "w") as file:
+        json.dump(transactions , file, indent=4)
+        
+    print("Data saved successfully!")
+    
+def search_transactions():
+    search_category = input("Enter category to search: ").strip()
+    found = False
+    for transaction in transactions:
+        if transaction["category"].lower() == search_category.lower():
+            print(transaction)
+            found = True
+    if not found:
+        print("No transaction found.")
+
 
 def main_menu():
     while True:
@@ -120,7 +176,9 @@ def main_menu():
             delete_transaction()
         elif choice == "6":
             update_transaction() 
-        elif choice == "7": 
+        elif choice == "7":
+            search_transactions()
+        elif choice == "8": 
             print("Thank you for using Expense Tracker!")
             break
         else: 
@@ -132,7 +190,8 @@ def main_menu():
         print("4. Calculate Balance")
         print("5. Delete Transaction")
         print("6. Update Transaction")
-        print("7. Exit")
+        print("7. Search Transaction")
+        print("8. Exit")
 
 
 
